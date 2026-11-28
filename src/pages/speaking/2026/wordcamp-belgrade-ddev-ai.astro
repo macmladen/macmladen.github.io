@@ -525,6 +525,10 @@ const schema = graph(
          stream by itself, which is what carries the page over the half-hourly
          close of a long-lived connection — so no `error` handler is wired: a
          gap in the stream is not something the room needs to be told about.
+         The exception is deliberate: while the questions are closed a guest
+         gets a 204 and the browser stops for good (MM-98), so this page only
+         follows the state live when it was loaded with the questions open, or
+         by the host.
          Where EventSource does not exist the band simply stays hidden. */
       const live = () => {
         const band = document.querySelector('#questions');

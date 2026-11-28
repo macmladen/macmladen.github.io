@@ -26,9 +26,9 @@
  *  and what looked like one tab left open on a closed room hit the limit some
  *  1,600 times a day. 204 is the answer the HTML standard names for telling an
  *  EventSource to stop reconnecting, and it stops for good. Nothing is lost by
- *  it: the built page is already in its closed state, band hidden and
- *  registration open, without a single event. The price is that a page loaded
- *  while the questions are closed does not see them open; it needs a reload.
+ *  it: the built page already shows the closed state, band hidden, and needs
+ *  no event for that. The price is that a page loaded while the questions are
+ *  closed does not see them open; it needs a reload.
  *  The host keeps the full stream either way, so the switch on the page is
  *  still there to open them. */
 import type { APIRoute } from 'astro';

@@ -224,10 +224,12 @@ Two hands on `questions_open`, in order of how much they ask of you on the day
 1. **The switch** beside the Registration heading on the workshop page. It
    appears for the browser that has opened the host link and for nobody else: a
    small "Questions" label and a grey pill that goes green. One tap flips the
-   switch, and the stream carries the new state to every open page, this one
+   switch, and the stream carries the new state to the host's pages and to
+   every page that was loaded while the questions were already open, this one
    included, within two seconds — the pill moves when the write has landed, not
-   when it was tapped. Beside it is a **People** link, the host's list of who
-   registered (MM-89).
+   when it was tapped. A page a guest loaded while the questions were closed
+   got a 204 and no stream, so it needs a reload to see them open (MM-98).
+   Beside it is a **People** link, the host's list of who registered (MM-89).
 2. **A bookmarked link**, for a home screen rather than a page already open:
    `https://macmladen.com/api/state/?key=questions_open&value=1` and its `0`
    twin. Same host cookie, and it lands back on the workshop page.
@@ -321,9 +323,10 @@ host link has been opened, there is one switch and the pill says what it is
 doing now:
 
 - **Questions off → on** when the workshop starts. The band appears on every
-  open page within two seconds and the registration folds itself away on all of
-  them; the form is still there behind the summary for anyone who opens it, and
-  the endpoint is still taking people.
+  open page within two seconds (ask the room to reload if they opened the page
+  early, MM-98) and the registration folds itself away on all of them; the
+  form is still there behind the summary for anyone who opens it, and the
+  endpoint is still taking people.
 - **People**, the link next to the switch, is the list of who registered.
 - Tick a question as covered from the host view; participants stop seeing it.
 - **Questions on → off** after the workshop, then the rebuild-and-deploy that
