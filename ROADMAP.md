@@ -43,6 +43,7 @@ The feedback on v1 is "okayish"; v2 has to be considerably better. Two reference
 - **Serbian bio block** on About if the WordCamp audience asks.
 - **AI cost script**: price each task's transcript tokens at API list rates, print cost and active minutes per task, replace the approximate figures in the backlog.
 - **Git-triggered deploys** (Workers Builds) instead of deploys from a developer machine.
+- **Live questions on the free plan**, decide before the next talk (MM-98 incident, 2026-11-28): a Worker request has 10 ms of CPU including streaming time, so the stream's 30-minute D1 polling is killed after about 30 s and the browser reconnects. Since MM-98 a guest on a closed room gets 204 and stays quiet, but a host tab left open while closed still loops, and in a live room every guest connection will. Options: cap a connection at about 20 s so it ends inside the budget, or drop the stream and poll `/api/questions/` from the page. Record in `~/Sites/_meta/knowledge/incidents/2026-11-macmladen-workers-cpu-limit.md`.
 - **Workshop follow-ups** on the site: slides and recording on the workshop page after 18 September; the registration list handed to the Koder, meetup and Razgovori follow-ups.
 
 ## Estate (other properties, see `docs/analisys/f-2.md`)
