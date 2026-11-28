@@ -16,12 +16,26 @@
  *
  *  A connection is capped at thirty minutes and then closed; EventSource
  *  reconnects on its own, which is also what keeps a worker from holding a
- *  stream open for a browser tab someone forgot. */
+ *  stream open for a browser tab someone forgot.
+ *
+ *  While the questions are closed, a listener who is not the host gets
+ *  204 No Content and no stream at all (MM-98): no list is read and nothing is
+ *  polled. EventSource reconnects a few seconds after any stream that ends or
+ *  is cut off, and that was the incident — the Workers CPU limit killed each
+ *  idle connection after about thirty seconds, the browser came straight back,
+ *  and what looked like one tab left open on a closed room hit the limit some
+ *  1,600 times a day. 204 is the answer the HTML standard names for telling an
+ *  EventSource to stop reconnecting, and it stops for good. Nothing is lost by
+ *  it: the built page is already in its closed state, band hidden and
+ *  registration open, without a single event. The price is that a page loaded
+ *  while the questions are closed does not see them open; it needs a reload.
+ *  The host keeps the full stream either way, so the switch on the page is
+ *  still there to open them. */
 import type { APIRoute } from 'astro';
 import { env as workerEnv } from 'cloudflare:workers';
 import { isHost } from '../../../lib/host';
 import { listQuestions, questionsVersion } from '../../../lib/questions';
-import { readState, stateVersion } from '../../../lib/state';
+import { readState, stateVersion, type WorkshopState } from '../../../lib/state';
 
 export const prerender = false;
 
@@ -49,6 +63,25 @@ export const GET: APIRoute = async ({ request }) => {
   // Read once, when the connection opens: the cookie cannot change under a
   // connection that is already running.
   const host = await isHost(request, env);
+
+  // Read once here to decide whether there is a stream at all; the stream polls
+  // it from then on, starting from this reading.
+  let opening: WorkshopState;
+  try {
+    opening = await readState(db);
+  } catch (error) {
+    console.error('[questions/stream] database error', error);
+    return new Response('The question feed is unavailable.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+
+  // Closed, and not the host: nothing to stream, and 204 so the browser does
+  // not come back (see the note at the top).
+  if (!opening.questionsOpen && !host) {
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   const encoder = new TextEncoder();
   const signal = request.signal;
@@ -97,7 +130,7 @@ export const GET: APIRoute = async ({ request }) => {
         let quietSince = Date.now();
 
         try {
-          let state = await readState(db);
+          let state = opening;
           let version = await questionsVersion(db);
           send(frame('state', { ...state, host }));
           send(frame('questions', await listQuestions(db)));
